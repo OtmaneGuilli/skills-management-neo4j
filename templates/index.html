@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skills Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark bg-primary">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="bi bi-graph-up"></i> Skills Management System
+            </span>
+            <span class="text-white">Powered by Neo4j</span>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2">
+                <div class="list-group">
+                    <a href="#" class="list-group-item list-group-item-action active" onclick="showSection('dashboard')">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action" onclick="showSection('employees')">
+                        <i class="bi bi-people"></i> Employés
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action" onclick="showSection('skills')">
+                        <i class="bi bi-award"></i> Compétences
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action" onclick="showSection('projects')">
+                        <i class="bi bi-folder"></i> Projets
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action" onclick="showSection('matching')">
+                        <i class="bi bi-search"></i> Matching
+                    </a>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-10">
+                <!-- Dashboard -->
+                <div id="dashboard-section" class="content-section">
+                    <h2><i class="bi bi-speedometer2"></i> Dashboard</h2>
+                    <div class="row mt-4">
+                        <div class="col-md-3">
+                            <div class="card text-white bg-primary">
+                                <div class="card-body">
+                                    <h5 class="card-title"><i class="bi bi-people"></i> Employés</h5>
+                                    <h2 id="stat-employees">-</h2>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card text-white bg-success">
+                                <div class="card-body">
+                                    <h5 class="card-title"><i class="bi bi-award"></i> Compétences</h5>
+                                    <h2 id="stat-skills">-</h2>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card text-white bg-warning">
+                                <div class="card-body">
+                                    <h5 class="card-title"><i class="bi bi-folder"></i> Projets</h5>
+                                    <h2 id="stat-projects">-</h2>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card text-white bg-info">
+                                <div class="card-body">
+                                    <h5 class="card-title"><i class="bi bi-link"></i> Relations</h5>
+                                    <h2 id="stat-relations">-</h2>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Employés -->
+                <div id="employees-section" class="content-section" style="display:none;">
+                    <h2><i class="bi bi-people"></i> Gestion des Employés</h2>
+                    <button class="btn btn-primary mt-3" data-bs-toggle="modal" data-bs-target="#addEmployeeModal">
+                        <i class="bi bi-plus-circle"></i> Ajouter un employé
+                    </button>
+                    <div id="employees-list" class="mt-4"></div>
+                </div>
+
+                <!-- Compétences -->
+                <div id="skills-section" class="content-section" style="display:none;">
+                    <h2><i class="bi bi-award"></i> Gestion des Compétences</h2>
+                    <div id="skills-list" class="mt-4"></div>
+                </div>
+
+                <!-- Projets -->
+                <div id="projects-section" class="content-section" style="display:none;">
+                    <h2><i class="bi bi-folder"></i> Gestion des Projets</h2>
+                    <div id="projects-list" class="mt-4"></div>
+                </div>
+
+                <!-- Matching -->
+                <div id="matching-section" class="content-section" style="display:none;">
+                    <h2><i class="bi bi-search"></i> Trouver des employés qualifiés</h2>
+                    <div class="mt-4">
+                        <label class="form-label">Sélectionner un projet :</label>
+                        <select id="project-select" class="form-select" onchange="findQualifiedEmployees()">
+                            <option value="">-- Choisir un projet --</option>
+                        </select>
+                    </div>
+                    <div id="matching-results" class="mt-4"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Ajouter Employé -->
+    <div class="modal fade" id="addEmployeeModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Ajouter un employé</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addEmployeeForm">
+                        <div class="mb-3">
+                            <label class="form-label">ID</label>
+                            <input type="text" class="form-control" id="emp-id" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nom complet</label>
+                            <input type="text" class="form-control" id="emp-name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="emp-email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Poste</label>
+                            <input type="text" class="form-control" id="emp-position" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Années d'expérience</label>
+                            <input type="number" class="form-control" id="emp-experience" value="0">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-primary" onclick="addEmployee()">Ajouter</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
